@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="styles.css?v=20261030-media">
 <link rel="stylesheet" href="self-vote.css?v=20261109">
 <link rel="stylesheet" href="qualification.css?v=closed20261108">
-<link rel="stylesheet" href="playoff.css?v=spacing20261108">
+<link rel="stylesheet" href="playoff.css?v=20261129-zavoz-round16">
 </head>
 <body class="qualification-restricted">
 
@@ -17,8 +17,6 @@
 <header>
   <button class="brand" onclick="showPage('home')" aria-label="SLAY — на главную"><span class="logo">SLAY</span><span class="logo-sub">2026</span></button>
   <nav id="nav" aria-label="Главная навигация">
-    <button class="nav-btn" id="playoff-nav" onclick="window.SlayPlayoff?.open()">Пара года / Плей-офф</button>
-    <button class="nav-btn" id="qualification-nav" onclick="showPage('qualification')">Отбор пар</button>
     <button class="nav-btn" data-main-nav onclick="showPage('categories')">Номинации</button>
     <button class="nav-btn" data-main-nav onclick="showTeam()">Участники</button>
     <button class="nav-btn" data-main-nav onclick="showPage('categories')">Голосование</button>
@@ -545,7 +543,7 @@ window.NOMINATIONS = [
   },
   {
     id: 'situation',
-    title: '📱 Ситуация года',
+    title: '📱 Завоз года',
     desc: 'Самое смешное событие этого года.',
     participants: [
       { title: 'Шурику разбили телефон на ДР', video: 'videos/situation/phone.mp4' },
@@ -565,7 +563,9 @@ window.NOMINATIONS = [
       { title: 'дилдо на др шурика', video: 'videos/situation/dildo.mp4' },
       { title: 'матвею набили ебало', video: 'videos/situation/matvey.mp4' },
       { title: 'семена заказали', video: 'videos/situation/semen.mp4' },
-      { title: 'сеня начал материться', photo: 'images/situation/senya-chat.png' }
+      { title: 'сеня начал материться', photo: 'images/situation/senya-chat.png' },
+      { title: 'Матвей станцевал танец Александра Пистолетова', video: 'videos/situation/matvey-pistoletov.mp4' },
+      { title: 'Товарищ мусор убирает мусор', video: 'videos/situation/tovarishch-musor.mp4' }
     ],
     featured: false,
     icon: '📱'
@@ -642,7 +642,8 @@ window.NOMINATIONS = [
       { title: 'тренд с котятами - данил, саша, андрей', video: 'videos/tiktok/тренд с котятами - данил, саша, андрей.mp4' },
       { title: 'электрощиток - андрей, данил, саша', video: 'videos/tiktok/электрощиток - андрей, данил, саша.mp4' },
       { title: 'эээээ матвей', video: 'videos/tiktok/matvey-eee.mp4' },
-      { title: 'сююююююю', video: 'videos/tiktok/siu.mp4' }
+      { title: 'сююююююю', video: 'videos/tiktok/siu.mp4' },
+      { title: 'Липсинг Саши и Данила', video: 'videos/tiktok/sasha-daniil-lipsync.mp4' }
     ],
     featured: false,
     icon: '📱'
@@ -1306,10 +1307,12 @@ updateUI();
 <link rel="stylesheet" href="presentation.css?v=20261102-fatness">
 <link rel="stylesheet" href="entrance.css?v=20261109">
 <link rel="stylesheet" href="couple-film.css?v=reveal20261108">
-<script src="backend-loader.js?v=nominee-media20261110"></script>
+<script src="backend-loader.js?v=20261129-zavoz-round16"></script>
 
 </body>
 </html>
+
+
 
 
 

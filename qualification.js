@@ -139,7 +139,6 @@
     document.body.classList.toggle('qualification-restricted', restricted());
     const votes = document.getElementById('my-votes-list')?.closest('.section-card'); if(votes) votes.hidden=restricted();
     document.querySelectorAll('[data-main-nav]').forEach(n=>n.hidden=restricted());
-    document.getElementById('qualification-nav').hidden=phase==='main';
     const key = user() ? `${user().id}:${user().role}:${user().status}:${window.SlayAdminTest?.enabled('qualification')}` : 'guest';
     if (key !== sessionKey) {
       sessionKey=key; generation++; busy=false; draft=new Set(); saved=new Set(); adminResults.replaceChildren(); panelResults.replaceChildren();
@@ -190,4 +189,6 @@
   Promise.resolve(window.SLAY_AUTH_READY).then(()=>{sync();return setup();});
   setInterval(()=>{if(!document.hidden&&!busy)setup();},30000);
 })();
+
+
 

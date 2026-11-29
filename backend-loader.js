@@ -28,20 +28,22 @@
       throw new Error('Неизвестный провайдер базы');
     }
     await load('qualification-store.js?v=admin-test20261108');
-    await load('qualification.js?v=admin-test20261108');
+    await load('qualification.js?v=20261129-zavoz-round16');
     await load('design.js');
     await load('motion.js');
-    await load('presentation-model.js?v=daniil-tracks20261110');
+    await load('presentation-model.js?v=20261129-zavoz-round16');
     await load('playoff-model.js?v=20261108');
     await load('couple-film.js?v=daniil-tracks20261110');
-    await load('presentation.js?v=nominee-media20261110');
-    await load('playoff-store.js?v=admin-test20261108');
-    await load('playoff.js?v=autosave20261108');
+    await load('presentation.js?v=20261129-zavoz-round16');
+    await load('playoff-store.js?v=20261129-zavoz-round16');
+    await load('playoff.js?v=20261129-zavoz-round16');
   })().catch(error => {
     console.error('Backend initialization failed:', error);
     window.toast('Не удалось подключиться. Обнови страницу или попробуй позже.');
   });
 })();
+
+
 
 
 

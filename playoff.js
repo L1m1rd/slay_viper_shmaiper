@@ -1,11 +1,13 @@
 (() => {
  'use strict';
  const M=window.SlayPlayoffModel,api=window.PlayoffStore,page=document.getElementById('page-playoff');
+ let qualificationResults;
  let pairs=[],matches=[],state={active_round:0,status:'waiting',version:0,champion:null},draft={},saved={};
  let ready=false,busy=false,loading=false,account='',epoch=0,error='',schemaMissing=false,confirmFinish=false;
- let ties={},hydratedAccount='',observer,autoTimer,autoBlocked='';
+ let ties={},hydratedAccount='',autoTimer,autoBlocked='',viewRound=0;
+ const votingRound=0;
  const user=()=>window.DB.getCurrentUser(),isAdmin=()=>user()?.role==='admin'&&user()?.status==='approved';
- const canVote=()=>ready&&!busy&&state.status==='open'&&(user()?.role==='user'||window.SlayAdminTest?.enabled('playoff'))&&user()?.status==='approved';
+ const canVote=()=>ready&&!busy&&state.active_round===votingRound&&viewRound===votingRound&&state.status==='open'&&(user()?.role==='user'||window.SlayAdminTest?.enabled('playoff'))&&user()?.status==='approved';
  const current=()=>matches.filter(m=>m.round===state.active_round);
  const changed=()=>JSON.stringify(Object.entries(draft).sort())!==JSON.stringify(Object.entries(saved).sort());
  const pair=id=>pairs.find(p=>p.id===id);
@@ -47,7 +49,7 @@
   if(winner)content.append(node('small','Проходит дальше'));
   if(match.counts&&Object.keys(match.counts).length)content.append(node('small',`${match.counts[id]||0} голосов`));
   row.append(content);
-  if(match.round===state.active_round&&state.status==='open'){
+  if(match.round===votingRound&&match.round===state.active_round&&state.status==='open'){
    const input=document.createElement('input');input.type='radio';input.name=`playoff-${match.round}-${match.slot}`;input.value=id;
    input.checked=selected;input.disabled=!canVote();input.setAttribute('aria-label',`Выбрать: ${p.name}`);
    input.onchange=()=>{if(canVote()){draft[match.slot]=id;error='';autoBlocked='';confirmFinish=false;render();document.querySelector(`input[name="${input.name}"][value="${id}"]`)?.focus();}};
@@ -65,24 +67,23 @@
   else for(let i=0;i<2;i++)card.append(node('div',`Победитель ${round===1?'матча':M.rounds[round-1]} ${slot*2+i+1}`,'playoff-pending'));
   return card;
  }
- function wing(side) {
-  const wrap=node('div',undefined,`playoff-wing playoff-wing-${side}`),offset=side==='left'?0:4;
-  const outer=node('div',undefined,'playoff-column playoff-outer');
-  for(let s=offset;s<offset+4;s++)outer.append(matchCard(0,s));
-  const quarters=node('div',undefined,'playoff-column playoff-quarters');
-  for(let s=offset/2;s<offset/2+2;s++)quarters.append(matchCard(1,s));
-  const semi=node('div',undefined,'playoff-column playoff-semi');semi.append(matchCard(2,side==='left'?0:1));
-  wrap.append(outer,quarters,semi);return wrap;
- }
- function trophy(){
-  const el=node('div',undefined,'playoff-trophy');
-  el.innerHTML='<svg viewBox="0 0 96 110" role="img" aria-label="Кубок"><path d="M26 12H70V43C70 61 60 71 48 71S26 61 26 43Z"/><path d="M26 20H12V32C12 49 25 53 31 53M70 20H84V32C84 49 71 53 65 53" fill="none" stroke="currentColor" stroke-width="7"/><path d="M43 69H53V88H43ZM29 89H67V98H29ZM22 99H74V107H22Z"/></svg>';
-  return el;
+ function renderQualification(){
+  const section=node('section',undefined,'playoff-qualification');
+  section.append(node('h2','Итоги отборочного этапа'),node('p',`Проголосовало: ${qualificationResults.voters}`));
+  const list=node('ol',undefined,'qualification-ranking');
+  qualificationResults.ranked.forEach((candidate,index)=>{
+   const row=node('li');
+   row.append(node('span',candidate.name),node('strong',`${candidate.votes} голосов`));
+   if(index===15)row.classList.add('qualification-cutoff');
+   list.append(row);
+  });
+  section.append(list);page.append(section);
  }
  function adminPanel() {
   const panel=node('section',undefined,'playoff-admin');panel.append(node('h2','Управление раундом'));
   if(schemaMissing){panel.append(node('p','Для сохранения бюллетеней необходимо применить playoff.sql в проекте Supabase. До подключения базы сетка доступна для просмотра.'));return panel;}
   if(!ready){panel.append(node('p','Дождись подключения к базе.'));return panel;}
+  if(state.active_round!==votingRound){panel.append(node('p','Открыто голосование только в 1/8 финала. Следующие этапы пока закрыты.'));return panel;}
   if(state.status==='complete'){panel.append(node('p','Турнир завершён. Победитель определён.'));return panel;}
   if(state.status==='waiting'){
    panel.append(node('p',`Следующий раунд: ${M.rounds[state.active_round]}. Голосование ещё не открыто.`));
@@ -122,39 +123,38 @@
  }
  function render(){
   if(!pairs.length)return;
-  observer?.disconnect();page.replaceChildren();
+  page.replaceChildren();
   const header=node('section',undefined,'playoff-heading'),titles=node('div');
   titles.append(node('span','SLAY AWARD / ПЛЕЙ-ОФФ','eyebrow'),node('h1','Пара года'),node('p','Выбери одну пару в каждом противостоянии. Победители встретятся в финале.'));
   const selected=Object.keys(draft).length,total=8/2**state.active_round;
   window.SlayAdminTest?.addControls(page,'playoff',async()=>{epoch++;draft={};saved={};ties={};hydratedAccount='';ready=false;await refresh();});
   const progress=node('div',undefined,'playoff-progress');progress.append(node('strong',state.status==='complete'?'Турнир завершён':`Выбрано ${selected} из ${total}`),button(loading?'Обновляю…':'Обновить',()=>{autoBlocked='';return refresh();},'playoff-refresh'));
   header.append(titles,progress);page.append(header);
-  const steps=node('ol',undefined,'playoff-steps');M.rounds.forEach((r,i)=>{const li=node('li',r,i===state.active_round?'is-current':i<state.active_round?'is-finished':'');if(i===state.active_round)li.setAttribute('aria-current','step');steps.append(li);});page.append(steps);
+  const steps=node('ol',undefined,'playoff-steps');
+  ['Отборочный этап',...M.rounds].forEach((label,index)=>{
+   const round=index-1,li=node('li',undefined,round===viewRound?'is-current':round<state.active_round?'is-finished':'');
+   const tab=button(label,()=>{viewRound=round;render();},'playoff-stage-tab');
+   if(round===viewRound)tab.setAttribute('aria-current','page');
+   li.append(tab);steps.append(li);
+  });page.append(steps);
+  if(viewRound===-1){renderQualification();return;}
   const notice=node('div',undefined,'playoff-notice');notice.setAttribute('role',error&&!schemaMissing?'alert':'status');
-  let message=error||(!ready?'Подключаю голосование…':state.status==='complete'?`Победитель — ${pair(state.champion)?.name||'пара года'}!`:state.status==='waiting'?`${M.rounds[state.active_round]}: голосование ещё не открыто.`:isAdmin()?'Просмотр администратора. Итоги и переходы между раундами — ниже.':!user()?'Войди в аккаунт, чтобы сохранить выбор.':user().status!=='approved'?'Для голосования нужен одобренный аккаунт.':changed()?'Выбор изменён. Подтверди его кнопкой «Сохранить выбор».':'Можно изменить сохранённый выбор, пока раунд открыт.');
+  let message=error||(!ready?'Подключаю голосование…':state.status==='complete'?`Победитель — ${pair(state.champion)?.name||'пара года'}!`:state.status==='waiting'?`${M.rounds[state.active_round]}: голосование ещё не открыто.`:isAdmin()?'Просмотр администратора. Итоги и переходы между раундами — ниже.':!user()?'Войди в аккаунт, чтобы сохранить выбор.':user().status!=='approved'?'Для голосования нужен одобренный аккаунт.':changed()?'Выбор изменён. Он сохранится автоматически после заполнения всех матчей.':'Можно изменить сохранённый выбор, пока раунд открыт.');
+  if(viewRound!==votingRound)message='Этот этап пока закрыт для голосования.';
+  else if(ready&&state.active_round!==votingRound)message='Голосование в 1/8 финала ожидает открытия.';
+  else if(changed())message='Выбор сохранится автоматически после заполнения всех восьми матчей.';
   notice.append(node('span',message));if(!user())notice.append(button('Войти ↗',()=>window.openModal('login'),'playoff-secondary'));page.append(notice);
-  const scroll=node('div',undefined,'playoff-scroll');scroll.tabIndex=0;scroll.setAttribute('aria-label','Сетка турнира. На узком экране доступна горизонтальная прокрутка.');
-  const bracket=node('div',undefined,'playoff-bracket');bracket.append(wing('left'));
-  const center=node('div',undefined,'playoff-center');center.append(trophy(),node('h2','Финал'),matchCard(3,0),node('p',state.champion?`Пара года: ${pair(state.champion)?.name}`:'Кто станет парой года?'));bracket.append(center,wing('right'));scroll.append(bracket);page.append(scroll);
-  page.append(node('p','На телефоне листай сетку в стороны. Номер на карточке — место по итогам отбора.','playoff-hint'));
+  const roundMatches=node('div',undefined,'playoff-round-matches');
+  for(let slot=0;slot<8/2**viewRound;slot++)roundMatches.append(matchCard(viewRound,slot));
+  page.append(roundMatches);
+  page.append(node('p','Номер на карточке — место по итогам отбора.','playoff-hint'));
   const test=window.SlayAdminTest?.enabled('playoff');
   const footer=node('div',undefined,'playoff-savebar');
   const valid=M.validBallot(draft,matches,state.active_round);
   footer.append(node('span',busy?'Сохраняю выбор…':state.status!=='open'?(state.status==='complete'?'Турнир завершён.':'Результаты предыдущих раундов сохраняются в сетке.'):test?(valid?'Выбор сделан. Открываю следующий этап…':'Выбери победителя в каждом матче — следующий тестовый этап откроется автоматически.'):(changed()||!valid?'Выбор сохранится автоматически, когда будут заполнены все матчи.':'Выбор сохранён автоматически.')));
-  page.append(footer);
+  if(viewRound===votingRound&&state.active_round===votingRound)page.append(footer);
   if(isAdmin())page.append(adminPanel());
-  const draw=()=>drawConnectors(bracket);observer=new ResizeObserver(draw);observer.observe(bracket);requestAnimationFrame(draw);queueSave();
- }
- function drawConnectors(bracket){
-  bracket.querySelector('.playoff-lines')?.remove();
-  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),base=bracket.getBoundingClientRect();
-  svg.setAttribute('class','playoff-lines');svg.setAttribute('width',base.width);svg.setAttribute('height',base.height);svg.setAttribute('aria-hidden','true');
-  for(let round=0;round<3;round++)for(let slot=0;slot<8/2**round;slot++){
-   const a=bracket.querySelector(`[data-match="${round}-${slot}"]`)?.getBoundingClientRect(),b=bracket.querySelector(`[data-match="${round+1}-${Math.floor(slot/2)}"]`)?.getBoundingClientRect();if(!a||!b)continue;
-   const left=slot<4/2**round,sx=(left?a.right:a.left)-base.left,dx=(left?b.left:b.right)-base.left,sy=(a.top+a.bottom)/2-base.top,dy=(b.top+b.bottom)/2-base.top,mid=(sx+dx)/2;
-   const path=document.createElementNS(ns,'path');path.setAttribute('d',`M${sx},${sy} H${mid} V${dy} H${dx}`);svg.append(path);
-  }
-  bracket.prepend(svg);
+  queueSave();
  }
  async function open(){
   sync();await window.showPage('playoff');render();await refresh();
@@ -169,7 +169,9 @@
  const oldProfile=window.renderProfile;window.renderProfile=function(){oldProfile();const target=document.getElementById('my-votes-list');if(!target||!user())return;const p=node('p',`Пара года — ${M.rounds[state.active_round]}`);p.append(button('Открыть мою сетку',open,'playoff-secondary'));target.append(p);};
  const oldCategory=window.openCategory;window.openCategory=id=>id==='couple'?open():oldCategory(id);
  Promise.all([fetch('qualification-results.json?v=playoff20261108').then(r=>{if(!r.ok)throw Error();return r.json();}),fetch('playoff-photos.json?v=20261108').then(r=>{if(!r.ok)throw Error();return r.json();})])
-  .then(([results,photos])=>{pairs=M.seed(results,photos);matches=M.initialMatches(pairs);sync();render();return refresh();})
+  .then(([results,photos])=>{qualificationResults=results;pairs=M.seed(results,photos);matches=M.initialMatches(pairs);sync();render();return refresh();})
   .catch(()=>{page.replaceChildren(node('p','Не удалось загрузить пары. Обнови страницу.'));});
  setInterval(()=>{if(!document.hidden&&!page.classList.contains('hidden')&&!busy)refresh();},30000);
 })();
+
+
