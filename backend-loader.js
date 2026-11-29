@@ -10,8 +10,8 @@
     });
   }
   window.SLAY_BACKEND_READY = (async () => {
-    await load('self-vote.js?v=20261109');
-    await load('admin-test.js?v=auto20261108');
+    await load('self-vote.js?v=20261129-round16');
+    await load('admin-test.js?v=20261129-round16');
     const config = window.SLAY_BACKEND;
     if (config.provider === 'firebase') {
       if (['apiKey', 'authDomain', 'projectId', 'appId'].some(key => !config.firebase[key])) {
