@@ -28,7 +28,7 @@
       throw new Error('Неизвестный провайдер базы');
     }
     await load('qualification-store.js?v=admin-test20261108');
-    await load('qualification.js?v=20261129-zavoz-round16');
+    await load('qualification.js?v=20261130-preview');
     await load('design.js');
     await load('motion.js');
     await load('presentation-model.js?v=20261129-zavoz-round16');
@@ -42,6 +42,8 @@
     window.toast('Не удалось подключиться. Обнови страницу или попробуй позже.');
   });
 })();
+
+
 
 
 

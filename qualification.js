@@ -68,6 +68,7 @@
     if (scroll) window.scrollTo(0,0);
   }
   function interceptPage(target) {
+    if (window.SlayPreviewGate?.sync()) return true;
     if(target==='playoff'){page.classList.add('hidden');return false;}
     if (target === 'qualification' || (restricted() && target !== 'profile')) { display(); return true; }
     page.classList.add('hidden'); return false;
@@ -136,6 +137,7 @@
     finally { resultsBusy = false; refresh.forEach(button=>button.disabled=false); }
   }
   function sync() {
+    if (window.SlayPreviewGate?.sync()) return;
     document.body.classList.toggle('qualification-restricted', restricted());
     const votes = document.getElementById('my-votes-list')?.closest('.section-card'); if(votes) votes.hidden=restricted();
     document.querySelectorAll('[data-main-nav]').forEach(n=>n.hidden=restricted());
@@ -189,6 +191,8 @@
   Promise.resolve(window.SLAY_AUTH_READY).then(()=>{sync();return setup();});
   setInterval(()=>{if(!document.hidden&&!busy)setup();},30000);
 })();
+
+
 
 
 

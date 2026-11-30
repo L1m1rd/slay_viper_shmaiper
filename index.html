@@ -11,7 +11,18 @@
 <link rel="stylesheet" href="qualification.css?v=closed20261108">
 <link rel="stylesheet" href="playoff.css?v=20261129-zavoz-round16">
 </head>
-<body class="qualification-restricted">
+<body class="qualification-restricted site-preview-locked">
+<style>
+#site-countdown{min-height:100svh;display:grid;place-items:center;background:var(--paper,#f0ecdf);padding:24px;box-sizing:border-box}
+#site-countdown h1{font:700 clamp(56px,12vw,180px)/1 var(--display,"Oswald",sans-serif);text-transform:uppercase;letter-spacing:-.04em;color:var(--ink,#171714);margin:0;text-align:center}
+body:not(.site-preview-locked) #site-countdown{display:none}
+body.site-preview-locked{overflow:hidden}
+body.site-preview-locked>:not(header):not(#site-countdown):not(script):not(style):not(.modal-overlay){display:none!important}
+body.site-preview-locked header{position:fixed;top:0;right:0;left:0;z-index:1001;background:transparent;border:0;justify-content:flex-end}
+body.site-preview-locked header .brand,body.site-preview-locked header .header-note,body.site-preview-locked #nav>:not(#loginBtn):not(#logoutBtn){display:none!important}
+body.site-preview-locked .modal-overlay:not(#modal-login):not(#modal-register){display:none!important}
+</style>
+<section id="site-countdown" aria-label="Открытие сайта"><h1>1 декабря</h1></section>
 
 <a class="skip-link" href="#page-home">К содержимому</a>
 <header>
@@ -1307,10 +1318,22 @@ updateUI();
 <link rel="stylesheet" href="presentation.css?v=20261102-fatness">
 <link rel="stylesheet" href="entrance.css?v=20261109">
 <link rel="stylesheet" href="couple-film.css?v=reveal20261108">
-<script src="backend-loader.js?v=20261129-zavoz-round16-r2"></script>
+<script>
+window.SlayPreviewGate = {
+  sync() {
+    const user = window.DB?.getCurrentUser();
+    const locked = !(user?.role === 'admin' && user?.status === 'approved');
+    document.body.classList.toggle('site-preview-locked', locked);
+    return locked;
+  }
+};
+</script>
+<script src="backend-loader.js?v=20261130-preview"></script>
 
 </body>
 </html>
+
+
 
 
 
