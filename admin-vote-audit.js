@@ -1,7 +1,9 @@
 (function(root){
  'use strict';
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const allowed=()=>root.DB?.getCurrentUser()?.role==='admin'&&root.DB.getCurrentUser().status==='approved';
+ // Keep the feature available for later; switch this flag to restore it.
+ const ENABLED=false;
+ const allowed=()=>ENABLED&&root.DB?.getCurrentUser()?.role==='admin'&&root.DB.getCurrentUser().status==='approved';
  function voter(profile,id){return profile?escape(profile.display_name||profile.username)+'<small>@'+escape(profile.username)+'</small>':'Неизвестный пользователь';}
  function status(profile){return profile?.role==='user'&&profile.status==='approved'?'<span class="audit-counted">Учитывается</span>':'<span class="audit-excluded">Не учитывается</span>';}
  function table(headers,rows){return '<div class="audit-scroll" tabindex="0"><table><thead><tr>'+headers.map(x=>'<th scope="col">'+escape(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';}

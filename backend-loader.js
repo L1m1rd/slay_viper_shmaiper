@@ -43,7 +43,7 @@
   async function initialize() {
     authState('loading');
     try {
-      await Promise.all([load('self-vote.js?v=20261129-round16'), load('admin-test.js?v=20261129-round16'), load('admin-vote-audit.js?v=20261201')]);
+      await Promise.all([load('self-vote.js?v=20261129-round16'), load('admin-test.js?v=20261129-round16'), load('admin-vote-audit.js?v=20261201-hidden')]);
       const config = window.SLAY_BACKEND;
       if (config.provider === 'firebase') {
         if (['apiKey','authDomain','projectId','appId'].some(key => !config.firebase[key])) throw new Error('Не заполнена конфигурация Firebase');
