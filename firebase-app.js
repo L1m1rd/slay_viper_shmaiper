@@ -545,7 +545,7 @@
   async function renderAdmin() {
     const user = getCurrentUser();
 
-    if (!user || user.role !== 'admin') {
+    if (!user || user.role !== 'admin' || user.status !== 'approved') {
       return;
     }
 
@@ -562,6 +562,7 @@
       return;
     }
 
+    if (getCurrentUser()?.id !== user.id || getCurrentUser()?.role !== 'admin' || getCurrentUser()?.status !== 'approved') return;
     const users = state.adminUsers.filter((u) => u.role !== 'admin');
 
     document.getElementById('adm-users').textContent = users.length;
@@ -647,11 +648,13 @@
           '</h4>' +
           (rows ||
             '<div style="color:var(--text-dim); padding:10px;">Пока нет голосов</div>') +
+          (window.SlayVoteAudit?.render(nom, state.adminUsers, state.adminVotes) || '') +
         '</div>'
       );
     }).join('');
 
-    document.getElementById('admin-results').innerHTML = resultsHtml;
+    if (window.SlayVoteAudit) window.SlayVoteAudit.mount(document.getElementById('admin-results'), resultsHtml);
+    else document.getElementById('admin-results').innerHTML = resultsHtml;
     window.SLAY_RESULTS_UPDATED_AT = Date.now();
     window.dispatchEvent(new Event('slay:results-updated'));
 
@@ -734,6 +737,7 @@
 
   function updateUI() {
     const user = getCurrentUser();
+    if (user?.role !== 'admin' || user?.status !== 'approved') window.SlayVoteAudit?.clear();
 
     document.getElementById('loginBtn').classList.toggle('hidden', !!user);
     document.getElementById('logoutBtn').classList.toggle('hidden', !user);
@@ -905,6 +909,8 @@
   }
   window.SLAY_AUTH_READY = initialize();
 })();
+
+
 
 
 

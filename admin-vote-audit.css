@@ -1,0 +1,12 @@
+.admin-vote-audit{margin-top:22px;border-top:1px solid var(--rule);padding-top:16px;font-size:13px}
+.admin-vote-audit summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:32px}
+.admin-vote-audit summary:focus-visible,.audit-scroll:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.admin-vote-audit h5{font:600 20px var(--display);margin:20px 0 12px}
+.audit-scroll{max-width:100%;overflow:auto;margin:12px 0}
+.admin-vote-audit table{width:100%;min-width:640px;border-collapse:collapse;text-align:left}
+.admin-vote-audit th,.admin-vote-audit td{padding:12px;border:1px solid var(--rule);vertical-align:top;line-height:1.5;overflow-wrap:anywhere}
+.admin-vote-audit thead{background:#e6dfcf}
+.admin-vote-audit tbody th{font-weight:600;min-width:150px}
+.admin-vote-audit small{display:block;font-size:11px;font-weight:400;color:var(--text-dim)}
+.audit-counted{white-space:nowrap}.audit-excluded{color:var(--red)!important}
+

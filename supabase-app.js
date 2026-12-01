@@ -600,7 +600,7 @@
   async function renderAdmin() {
     const user = getCurrentUser();
 
-    if (!user || user.role !== 'admin') {
+    if (!user || user.role !== 'admin' || user.status !== 'approved') {
       return;
     }
 
@@ -626,6 +626,7 @@
       return;
     }
 
+    if (getCurrentUser()?.id !== user.id || getCurrentUser()?.role !== 'admin' || getCurrentUser()?.status !== 'approved') return;
     state.adminUsers = profilesResult.data || [];
     const nominees = new Map((nomineesResult.data || []).map(row => [row.user_id, row.nominee_name]));
     state.adminVotes = (votesResult.data || []).filter(row => !window.SlaySelfVote.blocked(row.nomination_id, row.participant, nominees.get(row.user_id)));
@@ -715,11 +716,14 @@
           '</h4>' +
           (rows ||
             '<div style="color:var(--text-dim); padding:10px;">Пока нет голосов</div>') +
+          (window.SlayVoteAudit?.render(nom, state.adminUsers.map(p => ({...p, nominee_name: nominees.get(p.id)})), votesResult.data || []) || '') +
         '</div>'
       );
     }).join('');
 
-    document.getElementById('admin-results').innerHTML = resultsHtml;
+    if (window.SlayVoteAudit) window.SlayVoteAudit.mount(document.getElementById('admin-results'), resultsHtml);
+    else document.getElementById('admin-results').innerHTML = resultsHtml;
+    window.SlayVoteAudit?.loadCouple(document.querySelector('#admin-results [data-couple-audit]'), state.adminUsers, supabaseClient);
     window.SLAY_RESULTS_UPDATED_AT = Date.now();
     window.dispatchEvent(new Event('slay:results-updated'));
 
@@ -828,6 +832,7 @@
 
   function updateUI() {
     const user = getCurrentUser();
+    if (user?.role !== 'admin' || user?.status !== 'approved') window.SlayVoteAudit?.clear();
 
     document.getElementById('loginBtn').classList.toggle('hidden', !!user);
     document.getElementById('logoutBtn').classList.toggle('hidden', !user);
@@ -981,6 +986,8 @@
 
   window.SLAY_AUTH_READY = initialize();
 })();
+
+
 
 
 
