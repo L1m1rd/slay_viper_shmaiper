@@ -518,7 +518,7 @@
       }
 
       scores[row.participant][row.place] += 1;
-      scores[row.participant].total += 4 - row.place;
+      scores[row.participant].total += row.place === 1 ? 4 : 4 - row.place;
     });
 
     return Object.entries(scores)
@@ -981,6 +981,8 @@
 
   window.SLAY_AUTH_READY = initialize();
 })();
+
+
 
 
 
