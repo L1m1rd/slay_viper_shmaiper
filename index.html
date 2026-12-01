@@ -353,14 +353,15 @@
     <button class="modal-close" onclick="closeModal()">×</button>
     <h2>Вход</h2>
     <div class="form-group">
-      <label>Email</label>
-      <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email">
+      <label>Логин или email</label>
+      <input type="text" id="login-email" placeholder="Твой логин или email" autocomplete="username" autocapitalize="none" spellcheck="false">
     </div>
     <div class="form-group">
       <label>Пароль</label>
       <input type="password" id="login-password" placeholder="••••••••">
     </div>
-    <button class="submit-btn" onclick="login()">Войти</button>
+    <p data-auth-status role="status" style="font-size:13px;margin:0 0 12px">Подключаем систему входа…</p>
+    <button class="submit-btn" data-auth-submit data-auth-label="Войти" disabled onclick="if(window.SLAY_AUTH_STATE === 'error') window.retrySlayBackend(); else login()">Подключаемся…</button>
     <div class="switch-form">
       Нет аккаунта? <a onclick="switchModal('register')">Зарегистрируйся</a>
     </div>
@@ -387,7 +388,8 @@
       <label>Пароль</label>
       <input type="password" id="reg-password" placeholder="Минимум 6 символов">
     </div>
-    <button class="submit-btn" onclick="register()">Создать аккаунт</button>
+    <p data-auth-status role="status" style="font-size:13px;margin:0 0 12px">Подключаем систему входа…</p>
+    <button class="submit-btn" data-auth-submit data-auth-label="Создать аккаунт" disabled onclick="if(window.SLAY_AUTH_STATE === 'error') window.retrySlayBackend(); else register()">Подключаемся…</button>
     <div class="switch-form">
       Уже есть аккаунт? <a onclick="switchModal('login')">Войти</a>
     </div>
@@ -1306,10 +1308,11 @@ updateUI();
 <link rel="stylesheet" href="presentation.css?v=20261102-fatness">
 <link rel="stylesheet" href="entrance.css?v=20261109">
 <link rel="stylesheet" href="couple-film.css?v=reveal20261108">
-<script src="backend-loader.js?v=20261130-preview"></script>
+<script src="backend-loader.js?v=20261201-local-auth"></script>
 
 </body>
 </html>
+
 
 
 
