@@ -37,3 +37,35 @@ test('both rendered labels show 6/3/1',()=>{
  assert.equal(html.includes('1 место · 3 балла'),false);
 });
 
+
+for(const adapter of ['supabase-app.js','firebase-app.js'])test(adapter+': equal points use gold, then silver; complete ties use alphabet',()=>{
+ const row=(user_id,participant,place)=>({user_id,nomination_id:'cs2',participant,place});
+ for(const [rows,winner] of [
+  [[row('u1','Борис',1),row('u2','Антон',2),row('u3','Антон',2)],'Борис'],
+  [[row('u1','Борис',2),row('u2','Антон',3),row('u3','Антон',3),row('u4','Антон',3)],'Борис'],
+  [[row('u1','Борис',1),row('u2','Антон',1)],'Антон'],
+  [[row('u1','Борис',1),row('u2','Антон',2),row('u3','Антон',2),row('u4','Антон',2)],'Антон']
+ ]){
+  const before=JSON.stringify(rows),results=tally(adapter,rows)('cs2');
+  assert.equal(results[0].name,winner);
+  const snapshot=presentation.snapshot({id:'cs2',title:'CS2',participants:['Антон','Борис']},results);
+  assert.deepEqual(snapshot.ranked.map(p=>p.name),results.map(p=>p.name));
+  assert.equal(JSON.stringify(rows),before);
+ }
+});
+test('presentation compares medals lexicographically and marks only complete ties',()=>{
+ const nomination={id:'cs2',title:'CS2',participants:['А','Я']};
+ const scenarios=[
+  [{name:'А',total:100,1:2,2:10,3:0},{name:'Я',total:100,1:3,2:0,3:0},'Я',false],
+  [{name:'А',total:100,1:2,2:2,3:10},{name:'Я',total:100,1:2,2:3,3:0},'Я',false],
+  [{name:'А',total:100,1:2,2:3,3:1},{name:'Я',total:100,1:2,2:3,3:2},'Я',false],
+  [{name:'А',total:100,1:2,2:3,3:1},{name:'Я',total:100,1:2,2:3,3:1},'А',true],
+  [{name:'А',total:101,1:0,2:0,3:0},{name:'Я',total:100,1:9,2:0,3:0},'А',false]
+ ];
+ for(const [a,b,winner,tied] of scenarios){
+  const rows=[a,b],before=JSON.stringify(rows),snapshot=presentation.snapshot(nomination,rows);
+  assert.equal(snapshot.ranked[0].name,winner);assert.equal(snapshot.hasTies,tied);assert.equal(JSON.stringify(rows),before);
+ }
+ const multi=presentation.snapshot({...nomination,votingType:'multi-vote'},scenarios[0].slice(0,2));
+ assert.equal(multi.ranked[0].name,'А');assert.equal(multi.hasTies,true);
+});

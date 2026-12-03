@@ -48,11 +48,11 @@
       if (config.provider === 'firebase') {
         if (['apiKey','authDomain','projectId','appId'].some(key => !config.firebase[key])) throw new Error('Не заполнена конфигурация Firebase');
         for (const part of ['app','auth','firestore']) await load('https://www.gstatic.com/firebasejs/12.4.0/firebase-' + part + '-compat.js');
-        await load('firebase-app.js?v=20261203-medals');
+        await load('firebase-app.js?v=20261203-medal-ties');
       } else if (config.provider === 'supabase') {
         await load('vendor/supabase-2.120.0.js');
         if (typeof window.supabase?.createClient !== 'function') throw new Error('Модуль входа не запустился');
-        await load('supabase-app.js?v=20261203-medals');
+        await load('supabase-app.js?v=20261203-medal-ties');
       } else throw new Error('Неизвестный провайдер базы');
       authState('ready');
     } catch (error) {
@@ -65,10 +65,10 @@
       await load('qualification.js?v=20261130-preview');
       await load('design.js');
       await load('motion.js');
-      await load('presentation-model.js?v=20261129-zavoz-round16');
+      await load('presentation-model.js?v=20261203-medal-ties');
       await load('playoff-model.js?v=20261108');
       await load('couple-film.js?v=daniil-tracks20261110');
-      await load('presentation.js?v=20261129-zavoz-round16');
+      await load('presentation.js?v=20261203-medal-ties');
       await load('playoff-store.js?v=20261129-zavoz-round16');
       await load('playoff.js?v=20261129-zavoz-round16');
     } catch (error) {

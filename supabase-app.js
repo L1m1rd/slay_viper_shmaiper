@@ -524,7 +524,7 @@
 
     return Object.entries(scores)
       .map(([name, score]) => Object.assign({ name: name }, score))
-      .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'ru'));
+      .sort((a, b) => b.total - a.total || b[1] - a[1] || b[2] - a[2] || b[3] - a[3] || a.name.localeCompare(b.name, 'ru'));
   }
 
   async function updateProfile() {

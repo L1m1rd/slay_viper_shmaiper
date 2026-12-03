@@ -624,7 +624,7 @@
       card.style.opacity = '0'; card.setAttribute('aria-hidden', 'true'); entrants.set(rank, card);
     });
     scene.append(podium);
-    if (snapshot.hasTies) scene.append(el('p', 'award-live-tie-note', 'При равенстве баллов порядок — по алфавиту, как в итогах голосования.'));
+    if (snapshot.hasTies) scene.append(el('p', 'award-live-tie-note', activeNomination.votingType === 'multi-vote' ? 'При равенстве голосов порядок — по алфавиту.' : 'При равенстве баллов сравниваем золото, затем серебро и бронзу. При полном совпадении — по алфавиту.'));
     message('Пьедестал · ' + snapshot.title); announcePodium(id, entrants);
   }
   async function announcePodium(id, entrants) {

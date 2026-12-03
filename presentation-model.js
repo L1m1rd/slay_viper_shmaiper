@@ -42,18 +42,23 @@
     return winnerTracks.get(person.identity) || null;
   }
   function snapshot(nomination, rows, reveal = true) {
-    const scores = new Map((rows || []).map(row => [row.name, Number(row.total) || 0]));
+    const scores = new Map((rows || []).map(row => [row.name, row]));
+    const medals = nomination.votingType !== 'multi-vote';
+    const sameRank = (a, b) => a.total === b.total && (!medals || [1, 2, 3].every(place => a[place] === b[place]));
     const seen = new Set();
     const ranked = nomination.participants.filter(p => {
       const name = nameOf(p); if (seen.has(name)) return false;
       seen.add(name); return true;
     }).map(p => ({ name: nameOf(p), photo: p.photo || null,
       video: ['tiktok', 'situation'].includes(nomination.id) && typeof p.video === 'string' && p.video.startsWith('videos/' + nomination.id + '/') && !p.video.includes('..') && !p.video.includes('\\') && p.video.endsWith('.mp4') ? p.video : null,
-      total: Math.max(0, scores.get(nameOf(p)) || 0) }))
-      .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'ru'));
+      1: Number(scores.get(nameOf(p))?.[1]) || 0,
+      2: Number(scores.get(nameOf(p))?.[2]) || 0,
+      3: Number(scores.get(nameOf(p))?.[3]) || 0,
+      total: Math.max(0, Number(scores.get(nameOf(p))?.total) || 0) }))
+      .sort((a, b) => b.total - a.total || (medals ? b[1] - a[1] || b[2] - a[2] || b[3] - a[3] : 0) || a.name.localeCompare(b.name, 'ru'));
     const hasVotes = ranked.some(p => p.total > 0);
     const people = ranked.map((p, i) => ({ ...p, rank: reveal && p.total === 0 ? null : i + 1,
-      tied: ranked.some((q, j) => i !== j && q.total === p.total),
+      tied: ranked.some((q, j) => i !== j && sameRank(q, p)),
       name: reveal ? p.name : 'Участник ' + (i + 1), photo: reveal ? p.photo : null, video: reveal ? p.video : null,
       identity: reveal ? p.name : null, hidden: !reveal }));
     const hasRanking = !reveal || hasVotes;
