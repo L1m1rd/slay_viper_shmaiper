@@ -450,6 +450,7 @@
         .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'ru'));
     }
 
+    const pointsByPlace = { 1: 6, 2: 3, 3: 1 };
     const scores = {};
 
     rows.forEach((row) => {
@@ -467,7 +468,7 @@
       }
 
       scores[row.participant][row.place] += 1;
-      scores[row.participant].total += row.place === 1 ? 4 : 4 - row.place;
+      scores[row.participant].total += pointsByPlace[row.place];
     });
 
     return Object.entries(scores)

@@ -43,16 +43,16 @@
   async function initialize() {
     authState('loading');
     try {
-      await Promise.all([load('self-vote.js?v=20261129-round16'), load('admin-test.js?v=20261129-round16'), load('admin-vote-audit.js?v=20261201-hidden')]);
+      await Promise.all([load('self-vote.js?v=20261129-round16'), load('admin-test.js?v=20261129-round16'), load('admin-vote-audit.js?v=20261203-medals')]);
       const config = window.SLAY_BACKEND;
       if (config.provider === 'firebase') {
         if (['apiKey','authDomain','projectId','appId'].some(key => !config.firebase[key])) throw new Error('Не заполнена конфигурация Firebase');
         for (const part of ['app','auth','firestore']) await load('https://www.gstatic.com/firebasejs/12.4.0/firebase-' + part + '-compat.js');
-        await load('firebase-app.js?v=20261201-vote-audit');
+        await load('firebase-app.js?v=20261203-medals');
       } else if (config.provider === 'supabase') {
         await load('vendor/supabase-2.120.0.js');
         if (typeof window.supabase?.createClient !== 'function') throw new Error('Модуль входа не запустился');
-        await load('supabase-app.js?v=20261201-vote-audit');
+        await load('supabase-app.js?v=20261203-medals');
       } else throw new Error('Неизвестный провайдер базы');
       authState('ready');
     } catch (error) {

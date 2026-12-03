@@ -18,7 +18,7 @@
    const cells=multi?[choices.map(choice).join('<br>')]:[1,2,3].map(place=>choices.filter(v=>Number(v.place)===place).map(choice).join('<br>')||'—');
    return '<tr><th scope="row">'+voter(profile,id)+'</th>'+cells.map(value=>'<td>'+value+'</td>').join('')+'<td>'+status(profile)+'</td></tr>';
   });
-  const content=rows.length?table(['Голосующий',...(multi?['Выбор']:['🥇 1 место · 4 балла','🥈 2 место · 2 балла','🥉 3 место · 1 балл']),'Статус'],rows):'<p>Пока нет сохранённых голосов.</p>';
+  const content=rows.length?table(['Голосующий',...(multi?['Выбор']:['🥇 1 место · 6 баллов','🥈 2 место · 3 балла','🥉 3 место · 1 балл']),'Статус'],rows):'<p>Пока нет сохранённых голосов.</p>';
   return '<details class="admin-vote-audit" data-audit-nomination="'+escape(nomination.id)+'"><summary>Кто за кого голосовал'+(groups.size?' · '+groups.size:'')+'</summary>'+content+(nomination.id==='couple'&&root.SLAY_BACKEND?.provider==='supabase'?'<div data-couple-audit><p>Загружаем выбор по этапам…</p></div>':'')+'</details>';
  }
  function coupleRows(profiles,data){
