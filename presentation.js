@@ -487,7 +487,7 @@
     originalFocus?.focus();
   }
   async function loadCoupleFilm() {
-    const [results,photos]=await Promise.all(['qualification-results.json?v=film20261108','playoff-photos.json?v=20261108'].map(async url=>{const r=await fetch(url);if(!r.ok)throw Error('Не удалось загрузить состав пар');return r.json();}));
+    const [results,photos]=await Promise.all(['qualification-results.json?v=20261210-quarter','playoff-photos.json?v=20261108'].map(async url=>{const r=await fetch(url);if(!r.ok)throw Error('Не удалось загрузить состав пар');return r.json();}));
     const pairs=window.SlayPlayoffModel.seed(results,photos);
     let snapshot,mode=source.value==='playoff-test'?'test':source.value==='votes'?'votes':'silhouette';
     if(mode==='silhouette')snapshot={state:{status:'waiting'},matches:window.SlayPlayoffModel.initialMatches(pairs)};
@@ -501,7 +501,7 @@
       if(result.error)throw Error('Результаты плей-офф пока недоступны. Для репетиции выбери «Тестовый плей-офф» или «Неизвестный участник».');
       snapshot=result.data;
     }
-    if(!snapshot?.state||snapshot.matches?.length!==15)throw Error('Не удалось получить полную сетку плей-офф.');
+    if(!snapshot?.state||!window.SlayPlayoffModel.consistentBracket(snapshot.matches))throw Error('Не удалось получить согласованную сетку плей-офф. Обнови данные.');
     return {pairs,snapshot,mode};
   }
   async function start() {

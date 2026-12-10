@@ -19,7 +19,19 @@
     return choices && typeof choices==='object' && !Array.isArray(choices) && current.length===8/2**round &&
       Object.keys(choices).length===current.length && current.every(m=>m.entrants?.length===2&&m.entrants.includes(choices[m.slot]));
   }
+  function consistentBracket(matches) {
+    if(!Array.isArray(matches)||matches.length!==15)return false;
+    for(let round=0;round<4;round++)for(let slot=0;slot<8/2**round;slot++) {
+      const current=matches.filter(m=>m.round===round&&m.slot===slot);
+      if(current.length!==1)return false;
+      if(round>0){
+        const feeders=[0,1].map(i=>matches.find(m=>m.round===round-1&&m.slot===slot*2+i));
+        if(feeders.every(m=>m?.winner)&&JSON.stringify(current[0].entrants)!==JSON.stringify(feeders.map(m=>m.winner)))return false;
+      }
+    }
+    return true;
+  }
   function slotLabel(round, slot) { return round===0?`Матч ${slot+1}`:`${rounds[round]} · ${slot+1}`; }
-  const api={firstRound,rounds,seed,initialMatches,validBallot,slotLabel};
+  const api={firstRound,rounds,seed,initialMatches,validBallot,slotLabel,consistentBracket};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.SlayPlayoffModel=api;
 })(typeof window!=='undefined'?window:globalThis);

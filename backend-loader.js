@@ -66,11 +66,11 @@
       await load('design.js');
       await load('motion.js');
       await load('presentation-model.js?v=20261203-medal-ties');
-      await load('playoff-model.js?v=20261108');
+      await load('playoff-model.js?v=20261210-quarter');
       await load('couple-film.js?v=daniil-tracks20261110');
-      await load('presentation.js?v=20261203-medal-ties');
-      await load('playoff-store.js?v=20261129-zavoz-round16');
-      await load('playoff.js?v=20261129-zavoz-round16');
+      await load('presentation.js?v=20261210-quarter');
+      await load('playoff-store.js?v=20261210-quarter');
+      await load('playoff.js?v=20261210-quarter');
     } catch (error) {
       console.error('Site initialization failed:', error);
       window.toast('Не удалось загрузить часть сайта. Обнови страницу.');

@@ -72,7 +72,8 @@ begin
   raise exception 'Only approved participants may vote' using errcode='42501';
  end if;
  select * into state_row from public.couple_playoff_state where id for share;
- if state_row.active_round<>0 then raise exception 'Voting is available in the round of 16 only';end if;
+ if state_row.active_round<>1 then raise exception 'Voting is available in the quarter-finals only';end if;
+ if (select count(*) from public.couple_playoff_matches where round=1)<>4 or exists(select 1 from public.couple_playoff_matches q left join public.couple_playoff_matches a on a.round=0 and a.slot=q.slot*2 left join public.couple_playoff_matches b on b.round=0 and b.slot=q.slot*2+1 where q.round=1 and (a.winner is null or b.winner is null or q.entrants is distinct from array[a.winner,b.winner])) then raise exception 'Quarter-final bracket does not match round-of-16 winners';end if;
  if expected_version is null or state_row.status<>'open' or state_row.version<>expected_version then raise exception 'Round changed or closed'; end if;
  if selected is null or jsonb_typeof(selected)<>'object' then raise exception 'Invalid ballot';end if;
  if (select count(*) from jsonb_object_keys(selected))<>(8 >> state_row.active_round) then raise exception 'Select one couple in each match';end if;
@@ -91,7 +92,8 @@ declare state_row public.couple_playoff_state;
 begin
  if not exists(select 1 from public.profiles where id=auth.uid() and role='admin' and status='approved') then raise exception 'Admin only' using errcode='42501';end if;
  select * into state_row from public.couple_playoff_state where id for update;
- if state_row.active_round<>0 then raise exception 'Voting is available in the round of 16 only';end if;
+ if state_row.active_round<>1 then raise exception 'Voting is available in the quarter-finals only';end if;
+ if (select count(*) from public.couple_playoff_matches where round=1)<>4 or exists(select 1 from public.couple_playoff_matches q left join public.couple_playoff_matches a on a.round=0 and a.slot=q.slot*2 left join public.couple_playoff_matches b on b.round=0 and b.slot=q.slot*2+1 where q.round=1 and (a.winner is null or b.winner is null or q.entrants is distinct from array[a.winner,b.winner])) then raise exception 'Quarter-final bracket does not match round-of-16 winners';end if;
  if expected_version is null or state_row.status<>'waiting' or state_row.version<>expected_version then raise exception 'Round changed';end if;
  if exists(select 1 from public.couple_playoff_matches where round=state_row.active_round and entrants is null) then raise exception 'Unresolved previous round';end if;
  update public.couple_playoff_state set status='open',version=version+1 where id;
@@ -129,7 +131,7 @@ revoke all on function public.save_couple_playoff_ballot(jsonb,integer),public.o
 grant execute on function public.save_couple_playoff_ballot(jsonb,integer),public.open_couple_playoff_round(integer),public.finish_couple_playoff_round(integer,jsonb) to authenticated;
 notify pgrst,'reload schema';
 update public.couple_playoff_state set status='open',version=version+1
-where id and active_round=0 and status='waiting';
+where id and active_round=1 and status='waiting';
 commit;
 
 
