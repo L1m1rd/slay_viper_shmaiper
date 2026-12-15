@@ -254,6 +254,7 @@
   }
 
   async function ensureFreshVotingUser() {
+    if (window.currentCategory?.id !== 'couple') { window.showVotingFrozenNotice(); return null; }
     if (window.SlayQualification && !window.SlayQualification.mainVotingAllowed() && !window.SlayAdminTest?.allowed()) {
       window.toast('Сейчас открыт только отбор пар. Основное голосование начнётся позже.');
       return null;
@@ -280,6 +281,7 @@
   }
 
   async function replaceNominationVotes(user, nominationId, voteValue) {
+    if (nominationId !== 'couple') throw new Error('ИТОГИ 1 ЯНВАРЯ');
     if (window.SlaySelfVote.isPersonal(nominationId) && user.nomineeRulesLoaded === false) throw Error('Не удалось проверить кандидатуру');
     if (Object.values(voteValue || {}).some(name => window.SlaySelfVote.blocked(nominationId, name, user.nomineeName))) throw Error('AWARD_SELF_VOTE_FORBIDDEN');
     if (window.SlayAdminTest?.allowed() && user.id === getCurrentUser()?.id) {
@@ -892,6 +894,7 @@
   }
 
   async function openCategory(categoryId) {
+    if (categoryId !== 'couple') return window.showVotingFrozenNotice();
     if(categoryId==='couple' && window.SlayPlayoff)return window.SlayPlayoff.open();
     if (window.SlayQualification?.restricted()) { window.showPage('qualification'); return; }
     if (getCurrentUser()) {

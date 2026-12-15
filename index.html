@@ -349,6 +349,15 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="modal-voting-frozen" role="dialog" aria-modal="true" aria-labelledby="voting-frozen-title">
+  <div class="modal" style="text-align:center">
+    <button class="modal-close" onclick="closeModal()" aria-label="Закрыть">×</button>
+    <span class="eyebrow">SLAY / 2026</span>
+    <h2 id="voting-frozen-title" style="font-size:clamp(32px,7vw,56px);line-height:1.1">ИТОГИ 1 ЯНВАРЯ</h2>
+    <p>Голосование завершено. Все сохранённые голоса учтены.</p>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modal-login">
   <div class="modal">
     <button class="modal-close" onclick="closeModal()">×</button>
@@ -806,7 +815,9 @@ function renderCategories() {
   ['featured-home', 'featured-full'].forEach(id => document.getElementById(id).innerHTML = featuredHtml);
 }
 
+function showVotingFrozenNotice() { openModal('voting-frozen'); }
 function openCategory(categoryId) {
+  if (categoryId !== 'couple') return showVotingFrozenNotice();
     if(categoryId==='couple' && window.SlayPlayoff)return window.SlayPlayoff.open();
   currentCategory = NOMINATIONS.find(n => n.id === categoryId);
   if (!currentCategory) return;
@@ -1309,7 +1320,7 @@ updateUI();
 <link rel="stylesheet" href="presentation.css?v=20261102-fatness">
 <link rel="stylesheet" href="entrance.css?v=20261109">
 <link rel="stylesheet" href="couple-film.css?v=reveal20261108">
-<script src="backend-loader.js?v=20261210-quarter"></script>
+<script src="backend-loader.js?v=20261215-frozen"></script>
 
 </body>
 </html>

@@ -52,7 +52,7 @@
       } else if (config.provider === 'supabase') {
         await load('vendor/supabase-2.120.0.js');
         if (typeof window.supabase?.createClient !== 'function') throw new Error('Модуль входа не запустился');
-        await load('supabase-app.js?v=20261203-medal-ties');
+        await load('supabase-app.js?v=20261215-frozen');
       } else throw new Error('Неизвестный провайдер базы');
       authState('ready');
     } catch (error) {
