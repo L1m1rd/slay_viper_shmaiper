@@ -835,6 +835,7 @@
 
   function updateUI() {
     const user = getCurrentUser();
+    document.body.classList.toggle('is-guest', !user);
     if (user?.role !== 'admin' || user?.status !== 'approved') window.SlayVoteAudit?.clear();
 
     document.getElementById('loginBtn').classList.toggle('hidden', !!user);
@@ -852,6 +853,7 @@
   }
 
   async function showPage(page) {
+    if (!getCurrentUser() && page !== 'profile') page = 'home';
     if (window.SlayQualification?.interceptPage(page)) return;
     if (page === 'profile' || page === 'admin') {
       await refreshCurrentUser();

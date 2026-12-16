@@ -12,8 +12,28 @@
 <link rel="stylesheet" href="self-vote.css?v=20261109">
 <link rel="stylesheet" href="qualification.css?v=closed20261108">
 <link rel="stylesheet" href="playoff.css?v=20261129-zavoz-round16">
+<style>
+  body:not(.is-guest) .guest-only,
+  .is-guest .signed-in-only,
+  .is-guest #page-qualification,
+  .is-guest #page-categories,
+  .is-guest #page-vote,
+  .is-guest #page-profile,
+  .is-guest #page-admin,
+  .is-guest #page-playoff,
+  .is-guest [data-main-nav] { display: none !important; }
+  body.is-guest #page-home { display: block !important; }
+  .guest-history { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(20px,6vw,85px); padding-block: 28px; border-block: 1px solid var(--ink); }
+  .guest-history .section-title { margin: 0; }
+  .guest-history p { max-width: 49ch; line-height: 1.65; margin: 0; }
+  .guest-history p + p { margin-top: 12px; }
+  @media (max-width: 600px) {
+    .guest-history { grid-template-columns: 1fr; }
+    .is-guest .hero { height: 690px; }
+  }
+</style>
 </head>
-<body class="qualification-restricted">
+<body class="is-guest">
 
 
 <a class="skip-link" href="#page-home">К содержимому</a>
@@ -31,7 +51,7 @@
   <span class="header-note">Больше<br>чем<br>игра</span>
 </header>
 
-<main id="page-qualification" class="qualification-page">
+<main id="page-qualification" class="qualification-page hidden">
   <section class="qualification-hero">
     <div><span class="eyebrow">Этап 1 / Отборочное голосование</span><h1>Пара года</h1>
     <p>Выбери 16 пар, которые хочешь увидеть в основном этапе. По итогам общего голосования 16 пар с наибольшей поддержкой пройдут дальше. Остальные номинации откроются на втором этапе.</p></div>
@@ -56,14 +76,15 @@
 </main>
 
 <main id="page-playoff" class="playoff-page hidden" aria-label="Пара года — плей-офф"><p>Загружаю сетку…</p></main>
-<div id="page-home" class="hidden">
+<div id="page-home">
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="hero-kicker">Ежегодная премия / SLAY AWARD 2026</p>
       <h1 id="hero-title"><span>ВАЙПЕР</span><span>ШМАЙПЕР</span></h1>
       <p class="hero-handwritten">Свои награждают своих.</p>
       <div class="hero-action">
-        <button class="hero-cta" onclick="showPage('categories')">Голосовать <span aria-hidden="true">→</span></button>
+        <button class="hero-cta guest-only" onclick="openModal('login')">Войти <span aria-hidden="true">↗</span></button>
+        <button class="hero-cta signed-in-only" onclick="showPage('categories')">Голосовать <span aria-hidden="true">→</span></button>
         <p>Игроки.<br>Моменты.<br>Истории.<br>Наши.</p>
       </div>
       <p class="hero-date">31 декабря 2026 &nbsp; / &nbsp; Марата</p>
@@ -80,10 +101,17 @@
   <div class="ticker" aria-hidden="true"><span>ВАЙПЕР ШМАЙПЕР</span> // <span>SLAY AWARD 2026</span> // <span>СВОИ НАГРАЖДАЮТ СВОИХ</span> // <span>ВАЙПЕР ШМАЙПЕР</span> // <span>SLAY AWARD 2026</span></div>
   
   <section class="section">
-    <div class="section-heading"><h2 class="section-title">Номинации</h2><p>Голосуй за тех,<br>кто делает нашу игру особенной</p></div>
-    <div class="categories-grid" id="categories-home"></div>
+    <section class="guest-history guest-only" aria-labelledby="guest-history-title">
+      <h2 class="section-title" id="guest-history-title">История премии</h2>
+      <div>
+        <p>SLAY AWARD — ежегодная премия «Вайпер Шмайпер». Мы вспоминаем, чем запомнился год, и выбираем лучших среди своих.</p>
+        <p>В 2025 году титул SLAY KING получил Александр Шамбасов. Ниже — победители прошлого сезона.</p>
+      </div>
+    </section>
+    <div class="section-heading signed-in-only"><h2 class="section-title">Номинации</h2><p>Голосуй за тех,<br>кто делает нашу игру особенной</p></div>
+    <div class="categories-grid signed-in-only" id="categories-home"></div>
     
-    <div class="featured-section">
+    <div class="featured-section signed-in-only">
       <div class="section-heading"><h2 class="section-title">Особый статус</h2><p>Две главные<br>награды сезона</p></div>
       <div class="featured-grid" id="featured-home"></div>
     </div>
@@ -426,7 +454,8 @@
 <footer>
   <span class="footer-brand">SLAY</span>
   <p>ВАЙПЕР ШМАЙПЕР / СВОИ НАГРАЖДАЮТ СВОИХ<br>© 2026. Все права защищены. Клянусь мамой.</p>
-  <a href="#" onclick="showPage('categories'); return false;">Выбрать лучших ↗</a>
+  <a class="guest-only" href="#guest-history-title">История премии ↓</a>
+  <a class="signed-in-only" href="#" onclick="showPage('categories'); return false;">Выбрать лучших ↗</a>
   <span class="footer-year" aria-hidden="true">26</span>
 </footer>
 
@@ -1320,7 +1349,7 @@ updateUI();
 <link rel="stylesheet" href="presentation.css?v=20261102-fatness">
 <link rel="stylesheet" href="entrance.css?v=20261109">
 <link rel="stylesheet" href="couple-film.css?v=reveal20261108">
-<script src="backend-loader.js?v=20261215-frozen"></script>
+<script src="backend-loader.js?v=20261217-guest"></script>
 
 </body>
 </html>

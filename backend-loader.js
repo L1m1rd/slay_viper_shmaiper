@@ -52,7 +52,7 @@
       } else if (config.provider === 'supabase') {
         await load('vendor/supabase-2.120.0.js');
         if (typeof window.supabase?.createClient !== 'function') throw new Error('Модуль входа не запустился');
-        await load('supabase-app.js?v=20261215-frozen');
+        await load('supabase-app.js?v=20261217-guest');
       } else throw new Error('Неизвестный провайдер базы');
       authState('ready');
     } catch (error) {
@@ -62,7 +62,7 @@
     }
     try {
       await load('qualification-store.js?v=admin-test20261108');
-      await load('qualification.js?v=20261130-preview');
+      await load('qualification.js?v=20261217-guest');
       await load('design.js');
       await load('motion.js');
       await load('presentation-model.js?v=20261203-medal-ties');

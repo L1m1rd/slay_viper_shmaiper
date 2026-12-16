@@ -11,7 +11,7 @@
   let ballotPromise, ballotToken;
   const user = () => window.DB.getCurrentUser();
   const admin = () => user()?.role === 'admin';
-  const restricted = () => phase !== 'main' && !admin();
+  const restricted = () => !!user() && phase !== 'main' && !admin();
   const editable = () => ready && ballotReady && phase === 'qualification' && (user()?.role === 'user' || window.SlayAdminTest?.enabled('qualification')) && user()?.status === 'approved';
   const same = () => draft.size === saved.size && [...draft].every(id => saved.has(id));
   function node(tag, text, className) {
@@ -69,6 +69,7 @@
   }
   function interceptPage(target) {
     if (window.SlayPreviewGate?.sync()) return true;
+    if (!user() && target !== 'home') { window.showPage('home'); return true; }
     if(target==='playoff'){page.classList.add('hidden');return false;}
     if (target === 'qualification' || (restricted() && target !== 'profile')) { display(); return true; }
     page.classList.add('hidden'); return false;
@@ -137,15 +138,16 @@
     finally { resultsBusy = false; refresh.forEach(button=>button.disabled=false); }
   }
   function sync() {
-    if (window.SlayPreviewGate?.sync()) return;
     document.body.classList.toggle('qualification-restricted', restricted());
+    if (window.SlayPreviewGate?.sync()) return;
     const votes = document.getElementById('my-votes-list')?.closest('.section-card'); if(votes) votes.hidden=restricted();
     document.querySelectorAll('[data-main-nav]').forEach(n=>n.hidden=restricted());
     const key = user() ? `${user().id}:${user().role}:${user().status}:${window.SlayAdminTest?.enabled('qualification')}` : 'guest';
     if (key !== sessionKey) {
       sessionKey=key; generation++; busy=false; draft=new Set(); saved=new Set(); adminResults.replaceChildren(); panelResults.replaceChildren();
-      if (ready) { loadBallot(generation); if(admin())results(); }
+      if (ready && user()) { loadBallot(generation); if(admin())results(); }
     }
+    if (!user()) { page.classList.add('hidden'); return; }
     controls();
     let testPanel=document.getElementById('admin-qualification-test-controls');
     if(!testPanel){testPanel=document.createElement('div');testPanel.id='admin-qualification-test-controls';page.prepend(testPanel);}
