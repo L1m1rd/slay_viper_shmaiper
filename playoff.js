@@ -50,7 +50,7 @@
   const content=node('span',undefined,'playoff-entry-copy');content.append(node('strong',p.name));
   if(selected)content.append(node('small',changed()?'Твой выбор':'Выбор сохранён'));
   if(winner)content.append(node('small','Проходит дальше'));
-  if(match.counts&&Object.keys(match.counts).length)content.append(node('small',`${match.counts[id]||0} голосов`));
+  if((isAdmin() && ready && match.round===state.active_round && state.status==='open') || (match.counts&&Object.keys(match.counts).length))content.append(node('small',`${match.counts?.[id]||0} голосов`));
   row.append(content);
   if(match.round===votingRound()&&match.round===state.active_round&&state.status==='open'){
    const input=document.createElement('input');input.type='radio';input.name=`playoff-${match.round}-${match.slot}`;input.value=id;
