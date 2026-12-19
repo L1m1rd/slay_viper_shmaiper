@@ -70,7 +70,7 @@
       await load('couple-film.js?v=daniil-tracks20261110');
       await load('presentation.js?v=20261210-quarter');
       await load('playoff-store.js?v=20261210-quarter');
-      await load('playoff.js?v=20261210-quarter');
+      await load('playoff.js?v=20261219-semi');
     } catch (error) {
       console.error('Site initialization failed:', error);
       window.toast('Не удалось загрузить часть сайта. Обнови страницу.');

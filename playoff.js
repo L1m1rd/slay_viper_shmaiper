@@ -4,8 +4,8 @@
  let qualificationResults;
  let pairs=[],matches=[],state={active_round:0,status:'waiting',version:0,champion:null},draft={},saved={};
  let ready=false,busy=false,loading=false,account='',epoch=0,error='',schemaMissing=false,confirmFinish=false;
- let ties={},hydratedAccount='',autoTimer,autoBlocked='',viewRound=1;
- const votingRound=()=>window.SlayAdminTest?.enabled('playoff')?state.active_round:1;
+ let ties={},hydratedAccount='',autoTimer,autoBlocked='',viewRound=2;
+ const votingRound=()=>window.SlayAdminTest?.enabled('playoff')?state.active_round:2;
  const user=()=>window.DB.getCurrentUser(),isAdmin=()=>user()?.role==='admin'&&user()?.status==='approved';
  const canVote=()=>ready&&!busy&&state.active_round===votingRound()&&viewRound===votingRound()&&state.status==='open'&&(user()?.role==='user'||window.SlayAdminTest?.enabled('playoff'))&&user()?.status==='approved';
  const current=()=>matches.filter(m=>m.round===state.active_round);
@@ -86,7 +86,7 @@
   const panel=node('section',undefined,'playoff-admin');panel.append(node('h2','Управление раундом'));
   if(schemaMissing){panel.append(node('p','Для сохранения бюллетеней необходимо применить playoff.sql в проекте Supabase. До подключения базы сетка доступна для просмотра.'));return panel;}
   if(!ready){panel.append(node('p','Дождись подключения к базе.'));return panel;}
-  if(state.active_round!==votingRound()){panel.append(node('p','Голосование открывается только для четвертьфинала. Остальные этапы доступны для просмотра.'));return panel;}
+  if(state.active_round!==votingRound()){panel.append(node('p','Голосование открывается только для полуфинала. Остальные этапы доступны для просмотра.'));return panel;}
   if(state.status==='complete'){panel.append(node('p','Турнир завершён. Победитель определён.'));return panel;}
   if(state.status==='waiting'){
    panel.append(node('p',`Следующий раунд: ${M.rounds[state.active_round]}. Голосование ещё не открыто.`));
@@ -144,7 +144,7 @@
   const notice=node('div',undefined,'playoff-notice');notice.setAttribute('role',error&&!schemaMissing?'alert':'status');
   let message=error||(!ready?'Подключаю голосование…':state.status==='complete'?`Победитель — ${pair(state.champion)?.name||'пара года'}!`:state.status==='waiting'?`${M.rounds[state.active_round]}: голосование ещё не открыто.`:isAdmin()?'Просмотр администратора. Итоги и переходы между раундами — ниже.':!user()?'Войди в аккаунт, чтобы сохранить выбор.':user().status!=='approved'?'Для голосования нужен одобренный аккаунт.':changed()?'Выбор изменён. Он сохранится автоматически после заполнения всех матчей.':'Можно изменить сохранённый выбор, пока раунд открыт.');
   if(viewRound!==votingRound())message=viewRound<state.active_round?'Голосование этого этапа завершено. Результаты сохранены в сетке.':'Этот этап пока закрыт для голосования.';
-  else if(ready&&state.active_round!==votingRound())message='Голосование в 1/4 финала ожидает открытия.';
+  else if(ready&&state.active_round!==votingRound())message='Голосование в полуфинале ожидает открытия.';
   else if(changed())message=`Выбор сохранится автоматически после заполнения всех ${8/2**state.active_round} матчей.`;
   notice.append(node('span',message));if(!user())notice.append(button('Войти ↗',()=>window.openModal('login'),'playoff-secondary'));page.append(notice);
   const roundMatches=node('div',undefined,'playoff-round-matches');
