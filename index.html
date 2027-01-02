@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <title>SLAY AWARD 2026 — Вайпер Шмайпер</title>
 <meta name="theme-color" content="#edc52b">
-<meta name="description" content="Свои награждают своих. SLAY AWARD 2026: участники, номинации и голосование за лучших в Вайпер Шмайпер.">
+<meta name="description" content="Свои награждают своих. SLAY AWARD 2026: итоги премии, призёры и голоса участников.">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="admin-vote-audit.css?v=20261201">
 <link rel="stylesheet" href="styles.css?v=20261030-media">
@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="self-vote.css?v=20261109">
 <link rel="stylesheet" href="qualification.css?v=closed20261108">
 <link rel="stylesheet" href="playoff.css?v=20261129-zavoz-round16">
+<link rel="stylesheet" href="results.css?v=20270102">
 <style>
   body:not(.is-guest) .guest-only,
   .is-guest .signed-in-only,
@@ -40,9 +41,8 @@
 <header>
   <button class="brand" onclick="showPage('home')" aria-label="SLAY — на главную"><span class="logo">SLAY</span><span class="logo-sub">2026</span></button>
   <nav id="nav" aria-label="Главная навигация">
-    <button class="nav-btn" data-main-nav onclick="showPage('categories')">Номинации</button>
+    <button class="nav-btn" onclick="SlayResults.open()">Итоги</button>
     <button class="nav-btn" data-main-nav onclick="showTeam()">Участники</button>
-    <button class="nav-btn" data-main-nav onclick="showPage('categories')">Голосование</button>
     <button class="nav-btn hidden" id="profileBtn" onclick="showPage('profile')">Кабинет</button>
     <button class="nav-btn hidden" id="adminBtn" onclick="showPage('admin')">Админ</button>
     <button class="nav-btn primary" id="loginBtn" onclick="openModal('login')">Войти ↗</button>
@@ -83,8 +83,7 @@
       <h1 id="hero-title"><span>ВАЙПЕР</span><span>ШМАЙПЕР</span></h1>
       <p class="hero-handwritten">Свои награждают своих.</p>
       <div class="hero-action">
-        <button class="hero-cta guest-only" onclick="openModal('login')">Войти <span aria-hidden="true">↗</span></button>
-        <button class="hero-cta signed-in-only" onclick="showPage('categories')">Голосовать <span aria-hidden="true">→</span></button>
+        <button class="hero-cta" onclick="SlayResults.open()">Итоги <span aria-hidden="true">↓</span></button>
         <p>Игроки.<br>Моменты.<br>Истории.<br>Наши.</p>
       </div>
       <p class="hero-date">31 декабря 2026 &nbsp; / &nbsp; Марата</p>
@@ -101,6 +100,17 @@
   <div class="ticker" aria-hidden="true"><span>ВАЙПЕР ШМАЙПЕР</span> // <span>SLAY AWARD 2026</span> // <span>СВОИ НАГРАЖДАЮТ СВОИХ</span> // <span>ВАЙПЕР ШМАЙПЕР</span> // <span>SLAY AWARD 2026</span></div>
   
   <section class="section">
+    <section id="results" aria-labelledby="results-title">
+      <div class="result-intro">
+        <h2 class="section-title" id="results-title">Итоги <span>2026</span></h2>
+        <div class="result-picker">
+          <button type="button" aria-label="Предыдущая номинация" id="result-prev">←</button>
+          <select id="result-category" aria-label="Выбрать номинацию"></select>
+          <button type="button" aria-label="Следующая номинация" id="result-next">→</button>
+        </div>
+      </div>
+      <div id="result-content"><p role="status">Загружаем итоги…</p></div>
+    </section>
     <section class="guest-history guest-only" aria-labelledby="guest-history-title">
       <h2 class="section-title" id="guest-history-title">История премии</h2>
       <div>
@@ -108,14 +118,6 @@
         <p>В 2025 году титул SLAY KING получил Александр Шамбасов. Ниже — победители прошлого сезона.</p>
       </div>
     </section>
-    <div class="section-heading signed-in-only"><h2 class="section-title">Номинации</h2><p>Голосуй за тех,<br>кто делает нашу игру особенной</p></div>
-    <div class="categories-grid signed-in-only" id="categories-home"></div>
-    
-    <div class="featured-section signed-in-only">
-      <div class="section-heading"><h2 class="section-title">Особый статус</h2><p>Две главные<br>награды сезона</p></div>
-      <div class="featured-grid" id="featured-home"></div>
-    </div>
-    
     <section class="team-section" id="team" aria-labelledby="team-title">
       <div class="section-heading"><h2 class="section-title" id="team-title">Наши люди</h2><p>Одна команда.<br>Большие истории.</p></div>
       <div class="team-grid" id="team-grid"></div>
@@ -170,70 +172,12 @@
   </section>
 </div>
 
-<div id="page-categories" class="hidden">
-  <section class="section">
-    <span class="eyebrow">SLAY AWARD / СЕЗОН 2026</span><div class="section-heading"><h2 class="section-title">Все номинации</h2><p>16 поводов сказать:<br>это был твой год</p></div>
-    <div class="categories-grid" id="categories-full"></div>
-    
-    <div class="featured-section">
-      <div class="section-heading"><h2 class="section-title">Особый статус</h2><p>Две главные<br>награды сезона</p></div>
-      <div class="featured-grid" id="featured-full"></div>
-    </div>
-    
-    <div class="history-section">
-      <h2 class="history-title">Архив / 2025</h2>
-      <div class="history-grid">
-        <div class="history-card">
-          <div class="history-photo">🎮</div>
-          <div class="history-nom">CS-2 игрок года</div>
-          <div class="history-winner">Тимур Насретдинов</div>
-        </div>
-        
-        <div class="history-card">
-          <div class="history-photo">⚔️</div>
-          <div class="history-nom">Dota 2 игрок года</div>
-          <div class="history-winner">Андрей Владыко</div>
-        </div>
-        
-        <div class="history-card">
-          <div class="history-photo"></div>
-          <div class="history-nom">Модник года</div>
-          <div class="history-winner">Арсений Юсупов</div>
-        </div>
-        
-        <div class="history-card">
-          <div class="history-photo">🍺</div>
-          <div class="history-nom">Алкаш года</div>
-          <div class="history-winner">Даниил Постоев</div>
-        </div>
-        
-        <div class="history-card">
-          <div class="history-photo">📍</div>
-          <div class="history-nom">Место года</div>
-          <div class="history-winner">Марата</div>
-        </div>
-        
-        <div class="history-card">
-          <div class="history-photo">😂</div>
-          <div class="history-nom">Мем года</div>
-          <div class="history-winner">Матвей Чернышов</div>
-        </div>
-
-        <div class="history-card slay-king" onclick="openEasterEgg()" style="cursor: pointer;">
-          <div class="crown-icon">👑</div>
-          <div class="history-photo">🏆</div>
-          <div class="history-nom">SLAY KING</div>
-          <div class="history-winner">Александр Шамбасов</div>
-        </div>
-      </div>
-    </div>
-  </section>
-</div>
+<div id="page-categories" class="hidden"></div>
 
 <div id="page-vote" class="hidden">
   <div class="vote-page">
     <div>
-      <button class="back-btn" onclick="showPage('categories')">← Назад к номинациям</button>
+      <button class="back-btn" onclick="SlayResults.open()">← К итогам</button>
       <button class="reset-btn" onclick="resetVotes()">🔄 Сбросить всё</button>
     </div>
     
@@ -377,14 +321,11 @@
   </div>
 </div>
 
-<div class="modal-overlay" id="modal-voting-frozen" role="dialog" aria-modal="true" aria-labelledby="voting-frozen-title">
-  <div class="modal" style="text-align:center">
-    <button class="modal-close" onclick="closeModal()" aria-label="Закрыть">×</button>
-    <span class="eyebrow">SLAY / 2026</span>
-    <h2 id="voting-frozen-title" style="font-size:clamp(32px,7vw,56px);line-height:1.1">ИТОГИ 1 ЯНВАРЯ</h2>
-    <p>Голосование завершено. Все сохранённые голоса учтены.</p>
-  </div>
-</div>
+<dialog id="result-viewer" aria-labelledby="viewer-title">
+  <button type="button" aria-label="Закрыть" onclick="this.parentNode.close()">×</button>
+  <h3 id="viewer-title"></h3>
+  <div id="viewer-content"></div>
+</dialog>
 
 <div class="modal-overlay" id="modal-login">
   <div class="modal">
@@ -455,7 +396,7 @@
   <span class="footer-brand">SLAY</span>
   <p>ВАЙПЕР ШМАЙПЕР / СВОИ НАГРАЖДАЮТ СВОИХ<br>© 2026. Все права защищены. Клянусь мамой.</p>
   <a class="guest-only" href="#guest-history-title">История премии ↓</a>
-  <a class="signed-in-only" href="#" onclick="showPage('categories'); return false;">Выбрать лучших ↗</a>
+  <a href="#results" onclick="SlayResults.open(); return false;">Итоги 2026 ↑</a>
   <span class="footer-year" aria-hidden="true">26</span>
 </footer>
 
@@ -824,37 +765,14 @@ function nominationTitle(nom) {
   return nom.title.replace(/^[^\p{L}\p{N}]+/u, '').trim();
 }
 
+// Preserve the legacy categories route for older navigation and qualification scripts.
 function renderCategories() {
-  const card = (nom, featured) => {
-    const number = String(NOMINATIONS.indexOf(nom) + 1).padStart(2, '0');
-    return `<button type="button" class="${featured ? 'featured-card' : 'category-card'}" onclick="openCategory('${nom.id}')">
-      ${featured ? '' : `<span class="category-number">${number}</span>`}
-      <img class="category-art" src="images/nominations/${nom.id}.svg?v=20261016-rays" alt="" width="140" height="140" loading="lazy">
-      <span class="category-content">
-        ${featured ? '<span class="featured-label">Главная награда / 2026</span>' : ''}
-        <span class="category-title">${nominationTitle(nom)}</span>
-        <span class="category-desc">${nom.desc}</span>
-        <span class="category-bottom"><span>Смотреть номинантов</span><b aria-hidden="true">→</b></span>
-      </span>
-    </button>`;
-  };
-  const regularHtml = NOMINATIONS.filter(n => !n.featured).map(n => card(n, false)).join('');
-  const featuredHtml = NOMINATIONS.filter(n => n.featured).map(n => card(n, true)).join('');
-  ['categories-home', 'categories-full'].forEach(id => document.getElementById(id).innerHTML = regularHtml);
-  ['featured-home', 'featured-full'].forEach(id => document.getElementById(id).innerHTML = featuredHtml);
+  if (!document.getElementById('page-categories').classList.contains('hidden')) {
+    requestAnimationFrame(() => SlayResults.open());
+  }
 }
-
-function showVotingFrozenNotice() { openModal('voting-frozen'); }
-function openCategory(categoryId) {
-  if (categoryId !== 'couple') return showVotingFrozenNotice();
-    if(categoryId==='couple' && window.SlayPlayoff)return window.SlayPlayoff.open();
-  currentCategory = NOMINATIONS.find(n => n.id === categoryId);
-  if (!currentCategory) return;
-  document.getElementById('vote-title').innerHTML = `<span>${nominationTitle(currentCategory)}</span>`;
-  document.getElementById('vote-desc').textContent = currentCategory.desc;
-  renderVotePage();
-  showPage('vote');
-}
+function showVotingFrozenNotice() { SlayResults.open(currentCategory?.id); }
+function openCategory(id) { SlayResults.open(id); }
 
 function renderVotePage() {
   if (!currentCategory) return;
@@ -1095,7 +1013,7 @@ function renderProfile() {
   } else if (user.status === 'banned') {
     bannerContainer.innerHTML = `<div class="status-banner status-banned">🚫 Твой аккаунт заблокирован.</div>`;
   } else {
-    bannerContainer.innerHTML = `<div class="status-banner status-approved">✅ Аккаунт подтверждён. Можешь голосовать!</div>`;
+    bannerContainer.innerHTML = `<div class="status-banner status-approved">✅ Аккаунт подтверждён. Голосование завершено.</div>`;
   }
   
   const list = document.getElementById('my-votes-list');
@@ -1131,7 +1049,7 @@ function renderProfile() {
              ${v[3] ? `<span>🥉 ${getParticipantName(v[3])}</span>` : ''}`
           }
         </div>
-        <button class="nav-btn" style="margin-top:10px; padding:5px 12px; font-size:12px;" onclick="openCategory('${nom.id}')">Изменить</button>
+        <button class="nav-btn" style="margin-top:10px; padding:5px 12px; font-size:12px;" onclick="SlayResults.open('${nom.id}')">Итоги →</button>
       </div>
     `;
   });
@@ -1341,7 +1259,6 @@ document.querySelectorAll('.modal-overlay').forEach(m => {
   m.addEventListener('click', e => { if (e.target === m) closeModal(); });
 });
 
-renderCategories();
 updateUI();
 </script>
 <script src="backend-config.js"></script>
@@ -1350,6 +1267,7 @@ updateUI();
 <link rel="stylesheet" href="entrance.css?v=20261109">
 <link rel="stylesheet" href="couple-film.css?v=reveal20261108">
 <script src="backend-loader.js?v=20261226-final"></script>
+<script src="results.js?v=20270102"></script>
 
 </body>
 </html>
